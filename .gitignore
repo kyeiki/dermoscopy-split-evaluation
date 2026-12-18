@@ -1,0 +1,42 @@
+# Never publish local data or experimental outputs
+/data/
+/results/
+/logs/
+/models/
+/figures/
+/configs/leak_v2/
+*.csv
+*.npy
+*.npz
+*.pt
+*.ckpt
+*.safetensors
+*.log
+*.jpg
+*.jpeg
+*.png
+*.pdf
+*.docx
+*.pth
+*.zip
+# python
+__pycache__/
+*.pyc
+.venv/
+
+# Credentials and local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+secrets.json
+
+# Local development
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

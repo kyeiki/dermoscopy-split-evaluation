@@ -1,0 +1,65 @@
+# Konfigurasi Edge-VMamba untuk ISIC (RTX 3050 4GB, native Windows)
+
+dataset:
+  name: "ISIC2018"
+  source: "isic2018"          # isic2018 | ham10000 | synthetic
+  raw_dir: "./data/raw"       # zip + hasil ekstrak download
+  processed_dir: "./data/processed"
+  img_size: 224
+  num_classes: 7
+  use_clahe: true
+  train_split: 0.8
+  val_split: 0.1
+  test_split: 0.1
+
+model:
+  name: "EdgeVMamba"
+  patch_size: 32              # 32 = pragmatis untuk RTX 3050 + pure-PyTorch scan
+                              # (L=49 token, ~4x lebih cepat); 16 = lebih akurat tapi jauh lebih lambat
+  d_model: 192
+  d_state: 16
+  d_conv: 4
+  expand: 2
+  n_layers: 4
+  mlp_ratio: 2.0
+  dropout: 0.1
+  drop_path: 0.1
+
+pruning:
+  enabled: true
+  initial_ratio: 0.1
+  target_ratio: 0.3
+  rampup_epochs: 5
+  use_ste: true
+  hook_targets: ["MambaBlock"]   # EXACT class-name match (bukan substring).
+                                # "MambaBlock" hanya match block inner fwd/bwd;
+                                # substring akan double-prune BiMambaBlock.
+
+training:
+  batch_size: 16              # diangkat dari 4 (VRAM ternyata longgar);
+                              # effective batch tetap 16 karena accum=1
+  num_epochs: 50
+  lr: 1.0e-4
+  weight_decay: 1.0e-4
+  warmup_epochs: 5
+  gradient_accumulation: 1    # 16 x 1 = 16 (dulu 4 x 4 = 16; identik)
+  mixed_precision: true
+  gradient_checkpointing: false
+  num_workers: 2              # loader paralel (Windows spawn OK utk 2 worker)
+  pin_memory: true
+  seed: 42
+  early_stop_patience: 10
+  class_weights: true         # inverse-frequency weights untuk ISIC imbalance
+
+optimizer:
+  name: "Adafactor"           # fallback otomatis ke AdamW jika transformers gagal
+
+logging:
+  log_dir: "./logs"
+  log_interval: 10            # batch
+  save_interval: 5            # epoch
+  save_best: true
+
+paths:
+  models_dir: "./models"
+  results_dir: "./results"

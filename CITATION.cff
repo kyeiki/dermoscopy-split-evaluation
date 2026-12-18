@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: >-
+  If you use this code, please cite the software and the associated study.
+type: software
+title: >-
+  Validation and Test Performance Under Image-Level and Lesion-Aware Splitting in Dermoscopy Classification
+authors:
+  - family-names: Sholahuddin
+    given-names: "Muhammad Rizqi"
+  - family-names: Atqiya
+    given-names: "Firas"
+license: MIT
